@@ -51,7 +51,7 @@ Both restarts restore sessions and windows (`--restore` is on by default), but p
 2. On first launch, enter the server URL: the tailnet `https://...ts.net` address for access anywhere, or `http://<lan-ip>:7297` on Wi-Fi only. Scheme/host case, trailing `/` and pasted paths are ignored.
 3. Session tabs: one per server session; `+` creates a new session (new shell).
 4. Window tabs: windows of the selected session; `+` creates a new window with a shell.
-5. Terminal shows the focused terminal block of the active window. Tap and drag to scroll back.
+5. Terminal shows the focused terminal block of the active window. Tap and drag to scroll back. In full-screen apps that enable mouse reporting (OpenCode, Codex, vim with `mouse`), dragging forwards mouse-wheel events so the app scrolls its own view.
 6. Input row sends the text plus Enter; the key row sends Esc, Tab, Ctrl-C/D/L/Z and the four arrow keys (scroll the row sideways for arrows).
 7. `Host` changes the server URL; the app reconnects automatically and resumes on the last session. After network loss or Wi-Fi/mobile handoff it retries on its own (up to every 10 s) and reattaches.
 
@@ -82,4 +82,4 @@ REX_TEST_URL=http://127.0.0.1:17297 ./gradlew :app:testDebugUnitTest
 
 - One terminal block per window is shown (the focused terminal, else the first terminal block); splits with several terminals are not laid out side by side.
 - Non-terminal blocks are ignored.
-- No mouse reporting, no terminal-side text selection or clipboard shortcut (long-press paste into the input row works).
+- Full-screen apps using the alternate screen buffer have no server-side scrollback; dragging works when the app accepts mouse-wheel input. Mouse clicks are not forwarded. No terminal-side text selection or clipboard shortcut (long-press paste into the input row works).

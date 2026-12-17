@@ -143,7 +143,7 @@ class RexClient(
             val hello = JSONObject()
                 .put("type", "hello")
                 .put("api_revision", API_REVISION)
-                .put("client", JSONObject().put("kind", "app").put("platform", "android").put("name", "RexDroid").put("version", "0.1.0"))
+                .put("client", JSONObject().put("kind", "app").put("platform", "android").put("name", "RexDroid").put("version", "0.1.1"))
             reconnectToken?.let { hello.put("reconnect_token", it) }
             webSocket.send(hello.toString())
         }
@@ -320,7 +320,7 @@ class RexClient(
 
     /** Reads the whole screen and scrollback as VT escape sequences, following blob pages when large. */
     fun formatVt(sessionId: String, blockId: String, maxBytes: Int = MAX_BLOB_CHUNK, cb: (Result<String>) -> Unit) {
-        val args = JSONObject().put("format", "vt").put("extra_cursor", true).put("max_bytes", maxBytes)
+        val args = JSONObject().put("format", "vt").put("extra_cursor", true).put("extra_modes", true).put("max_bytes", maxBytes)
         val payload = sessionPayload(sessionId, blockId).put("args", args)
         call("com.superlogical.terminal.format", payload) { r ->
             r.fold({ o ->

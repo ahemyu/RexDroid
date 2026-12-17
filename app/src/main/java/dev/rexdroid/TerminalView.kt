@@ -15,6 +15,7 @@ class TerminalView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     var onGridSize: ((Int, Int) -> Unit)? = null
+    var onInput: ((String) -> Unit)? = null
 
     private val emu = VtScreen()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -212,12 +213,22 @@ class TerminalView @JvmOverloads constructor(
                 val dy = event.y - lastY
                 lastY = event.y
                 scrollAccum += dy
-                val steps = (scrollAccum / cellH).toInt()
+                val wheel = emu.mouseReporting
+                val step = if (wheel) cellH * 3f else cellH
+                val steps = (scrollAccum / step).toInt()
                 if (steps != 0) {
-                    scrollAccum -= steps * cellH
-                    val maxScroll = emu.history.size
-                    val next = (scrollOffset + steps).coerceIn(0, maxScroll)
-                    if (next != scrollOffset) { scrollOffset = next; invalidate(); moved = true }
+                    scrollAccum -= steps * step
+                    if (wheel) {
+                        val col = (event.x / cellW).toInt() + 1
+                        val row = (event.y / cellH).toInt() + 1
+                        val seq = StringBuilder()
+                        repeat(kotlin.math.abs(steps)) { seq.append(emu.wheel(steps > 0, col, row)) }
+                        onInput?.invoke(seq.toString())
+                    } else {
+                        val next = (scrollOffset + steps).coerceIn(0, emu.history.size)
+                        if (next != scrollOffset) { scrollOffset = next; invalidate() }
+                    }
+                    moved = true
                 }
                 if (kotlin.math.abs(event.y - downY) > cellH || kotlin.math.abs(event.x - downX) > cellW) moved = true
                 return true

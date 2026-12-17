@@ -143,6 +143,7 @@ class MainActivity : Activity(), RexClient.Listener {
 
         // Terminal.
         terminal = TerminalView(this)
+        terminal.onInput = { seq -> send(seq) }
         terminal.onGridSize = { c, r ->
             if (c != gridCols || r != gridRows) {
                 gridCols = c

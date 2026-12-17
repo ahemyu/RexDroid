@@ -57,6 +57,12 @@ class VtScreen(cols: Int = 80, rows: Int = 24) {
     var wrapNext = false
     var altScreen = false
         private set
+    var mouseReporting = false
+        private set
+    var sgrMouse = false
+        private set
+
+    private var mouseModes = 0
 
     private var curFg = -1
     private var curBg = -1
@@ -79,7 +85,7 @@ class VtScreen(cols: Int = 80, rows: Int = 24) {
         history.clear()
         cursorRow = 0; cursorCol = 0; cursorVisible = true
         scrollTop = 0; scrollBottom = rows - 1
-        wrapNext = false; altScreen = false
+        wrapNext = false; altScreen = false; mouseModes = 0; mouseReporting = false; sgrMouse = false
         curFg = -1; curBg = -1; curAttr = 0
         savedRow = 0; savedCol = 0; savedFg = -1; savedBg = -1; savedAttr = 0
         autowrap = true
@@ -349,6 +355,12 @@ class VtScreen(cols: Int = 80, rows: Int = 24) {
             when (t.toIntOrNull()) {
                 25 -> cursorVisible = on
                 7 -> autowrap = on
+                1000, 1002, 1003 -> {
+                    val bit = 1 shl (t.toInt() - 1000)
+                    mouseModes = if (on) mouseModes or bit else mouseModes and bit.inv()
+                    mouseReporting = mouseModes != 0
+                }
+                1006 -> sgrMouse = on
                 47, 1047, 1049 -> {
                     if (altScreen != on) {
                         altScreen = on
@@ -359,6 +371,16 @@ class VtScreen(cols: Int = 80, rows: Int = 24) {
                 }
             }
         }
+    }
+
+    /** Escape sequence for one mouse wheel notch at a 1-based cell, or "" if the app did not ask for mouse input. */
+    fun wheel(up: Boolean, col: Int, row: Int): String {
+        if (!mouseReporting) return ""
+        val button = if (up) 64 else 65
+        val c = col.coerceIn(1, cols)
+        val r = row.coerceIn(1, rows)
+        return if (sgrMouse) "\u001b[<$button;$c;${r}M"
+        else "\u001b[M" + (button + 32).toChar() + (c.coerceAtMost(223) + 32).toChar() + (r.coerceAtMost(223) + 32).toChar()
     }
 
     private fun sgr(tokens: List<String>) {
